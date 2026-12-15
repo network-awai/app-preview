@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for network-awai/app-preview
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology network.awai.apppreview.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "network-awai/app-preview")
+  (:iri-base "https://itonami.cloud/ns/app-preview#")
+
+  (class :app-preview/PreviewDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:app-preview/DomainGovernedArtifact])
+    (:primary-key :app-preview/documentId)
+    (:required [:app-preview/documentId :app-preview/title :app-preview/isicCode :app-preview/totalPageCount :app-preview/catalogEntryDate :app-preview/hasFrontMatter])
+    (:invariant "Page identity is the zero-based page index, never the printed label; documents with front matter may have duplicate labels and roman-numbere")
+    (:meaning "governs the identity semantics of preview pages"))
+
+  (class :app-preview/PreviewPage
+    (:extends [:kotoba/Resource])
+    (:implements [:app-preview/DomainGovernedArtifact])
+    (:primary-key :app-preview/pageId)
+    (:required [:app-preview/pageId :app-preview/pageIndex :app-preview/printedLabel :app-preview/rotationDegrees :app-preview/mediaWidthPoints :app-preview/mediaHeightPoints :app-preview/renderedWidthPixels :app-preview/documentId :app-preview/listingId])
+    (:invariant "Rotation is always applied before the size is reported; a PDF page carries a rotation independent of its media dimensions.")
+    (:meaning "enforces the ordering of rotation and size computation"))
+
+  (class :app-preview/SizeComputationArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:app-preview/DomainGovernedArtifact])
+    (:primary-key :app-preview/artifactId)
+    (:required [:app-preview/artifactId :app-preview/wasmPath :app-preview/sourceEdnPath :app-preview/provenanceEdnPath :app-preview/publicationEdnPath :app-preview/buildTimestamp :app-preview/isPublished :app-preview/pageId])
+    (:invariant "Nothing in the preview repository performs the fs/browse effect; the host supplies the provider function and that is where the grant is spen")
+    (:meaning "governs the fs/browse capability boundary"))
+
+  (class :app-preview/RenderedPageValue
+    (:extends [:kotoba/Resource])
+    (:implements [:app-preview/DomainGovernedArtifact])
+    (:primary-key :app-preview/pageValueId)
+    (:required [:app-preview/pageValueId :app-preview/sourcePageIndex :app-preview/computedSize :app-preview/appliedRotation :app-preview/hasPlacedMarks :app-preview/grantSpentTimestamp :app-preview/pageId])
+    (:invariant "Decoding is not the responsibility of this repository; without :pages the listing renders as-is, and without :image-href the drawn page load")
+    (:meaning "separates rendering from decoding responsibility"))
+
+  (class :app-preview/CatalogListing
+    (:extends [:kotoba/Resource])
+    (:implements [:app-preview/DomainGovernedArtifact])
+    (:primary-key :app-preview/listingId)
+    (:required [:app-preview/listingId :app-preview/documentId :app-preview/selectedPageIndex :app-preview/hasImageHref :app-preview/listingRenderTimestamp :app-preview/isVisible])
+    (:invariant "Every WASM artifact must carry provenance EDN and publication EDN metadata recording its build inputs and deployment state.")
+    (:meaning "tracks build provenance for size computation artifacts"))
+
+  (relation :app-preview/documentContainsPage
+    (:from :app-preview/PreviewDocument)
+    (:to :app-preview/PreviewPage)
+    (:foreign-key :app-preview/documentId))
+
+  (relation :app-preview/pageHasComputedSize
+    (:from :app-preview/PreviewPage)
+    (:to :app-preview/SizeComputationArtifact)
+    (:foreign-key :app-preview/pageId))
+
+  (relation :app-preview/pageHasRenderedValue
+    (:from :app-preview/PreviewPage)
+    (:to :app-preview/RenderedPageValue)
+    (:foreign-key :app-preview/pageId))
+
+  (relation :app-preview/documentHasListing
+    (:from :app-preview/PreviewDocument)
+    (:to :app-preview/CatalogListing)
+    (:foreign-key :app-preview/documentId))
+
+  (relation :app-preview/listingReferencesPage
+    (:from :app-preview/CatalogListing)
+    (:to :app-preview/PreviewPage)
+    (:foreign-key :app-preview/listingId))
+
+  (action :app-preview/register-preview-document
+    (:target :app-preview/PreviewDocument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new document in the mokuroku catalog with ISIC classification and page count metadata."))
+
+  (action :app-preview/select-page-for-rendering
+    (:target :app-preview/CatalogListing)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets the selected page index on a catalog listing, triggering page/render to draw the selected page above the listing."))
+
+  (action :app-preview/publish-size-artifact
+    (:target :app-preview/SizeComputationArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a WASM size computation artifact as published, recording its provenance and publication EDN paths."))
+
+  (action :app-preview/spend-browse-grant
+    (:target :app-preview/RenderedPageValue)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records that the host has spent the fs/browse grant to produce a rendered page value for a given page index."))
+
+  (action :app-preview/recompute-page-size
+    (:target :app-preview/PreviewPage)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers recomputation of rendered dimensions for a page using the associated size computation artifact, applying rotation before size."))
+
+)
