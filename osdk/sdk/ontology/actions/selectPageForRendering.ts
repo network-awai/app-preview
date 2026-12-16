@@ -11,23 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace selectPageForRendering {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    documentId: {
-      displayName: 'DocumentId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,32 +47,38 @@ export namespace selectPageForRendering {
       nullable: false;
       type: 'string';
     };
-    hasImageHref: {
-      displayName: 'HasImageHref';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    isVisible: {
-      displayName: 'IsVisible';
+    isSelected: {
+      displayName: 'IsSelected';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    listingId: {
-      displayName: 'ListingId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pageIndex: {
+      displayName: 'PageIndex';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    printedLabel: {
+      displayName: 'PrintedLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    listingRenderTimestamp: {
-      displayName: 'ListingRenderTimestamp';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    selectedPageIndex: {
-      displayName: 'SelectedPageIndex';
+    rotationDegrees: {
+      displayName: 'RotationDegrees';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -86,28 +98,32 @@ export namespace selectPageForRendering {
   };
 
   /**
-   * Sets the selected page index on a catalog listing, triggering page/render to draw the selected page above the listing.
+   * Marks a page as selected for rendering by hanmen, placing it above the listing.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly documentId: ActionParam.PrimitiveType<'string'>;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hasImageHref: ActionParam.PrimitiveType<'boolean'>;
+    readonly isSelected?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly isVisible?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly listingId: ActionParam.PrimitiveType<'string'>;
+    readonly pageIndex: ActionParam.PrimitiveType<'integer'>;
 
-    readonly listingRenderTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly printedLabel: ActionParam.PrimitiveType<'string'>;
 
-    readonly selectedPageIndex: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rotationDegrees: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace selectPageForRendering {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Sets the selected page index on a catalog listing, triggering page/render to draw the selected page above the listing.
+     * Marks a page as selected for rendering by hanmen, placing it above the listing.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: selectPageForRendering.Params,
@@ -132,32 +148,34 @@ export namespace selectPageForRendering {
 }
 
 /**
- * Sets the selected page index on a catalog listing, triggering page/render to draw the selected page above the listing.
+ * Marks a page as selected for rendering by hanmen, placing it above the listing.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} documentId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} hasImageHref
- * @param {ActionParam.PrimitiveType<"boolean">} [isVisible]
- * @param {ActionParam.PrimitiveType<"string">} listingId
- * @param {ActionParam.PrimitiveType<"timestamp">} [listingRenderTimestamp]
- * @param {ActionParam.PrimitiveType<"integer">} selectedPageIndex
+ * @param {ActionParam.PrimitiveType<"boolean">} [isSelected]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} pageIndex
+ * @param {ActionParam.PrimitiveType<"string">} printedLabel
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} rotationDegrees
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface selectPageForRendering extends ActionDefinition<selectPageForRendering.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'selectPageForRendering';
-    description: 'Sets the selected page index on a catalog listing, triggering page/render to draw the selected page above the listing.';
+    description: 'Marks a page as selected for rendering by hanmen, placing it above the listing.';
     displayName: 'Select Page for Rendering';
     modifiedEntities: {
-      CatalogListing: {
+      PreviewPage: {
         created: true;
         modified: false;
       };

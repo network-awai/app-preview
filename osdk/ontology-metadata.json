@@ -2,7 +2,7 @@
   "actionTypes": {
     "publish-size-artifact": {
       "apiName": "publish-size-artifact",
-      "description": "Marks a WASM size computation artifact as published, recording its provenance and publication EDN paths.",
+      "description": "Publishes a computed size artifact, binding its validation digest to VALIDATE_AND_EXECUTE mode.",
       "displayName": "Publish Size Artifact",
       "operations": [
         {
@@ -11,22 +11,40 @@
         }
       ],
       "parameters": {
-        "artifactId": {
+        "artifactDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArtifactId",
+          "displayName": "ArtifactDigest",
           "required": true,
           "typeClasses": []
         },
-        "buildTimestamp": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "BuildTimestamp",
+          "displayName": "CanonicalTargetId",
           "required": false,
+          "typeClasses": []
+        },
+        "computationMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ComputationMode",
+          "required": true,
+          "typeClasses": []
+        },
+        "computedSizeBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ComputedSizeBytes",
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -44,6 +62,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -109,49 +136,31 @@
             }
           }
         },
-        "isPublished": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsPublished",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "pageId": {
+        "publishedAt": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "PageId",
+          "displayName": "PublishedAt",
           "required": false,
           "typeClasses": []
         },
-        "provenanceEdnPath": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProvenanceEdnPath",
-          "required": true,
-          "typeClasses": []
-        },
-        "publicationEdnPath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PublicationEdnPath",
+          "displayName": "RepositoryAnchorId",
           "required": false,
-          "typeClasses": []
-        },
-        "sourceEdnPath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SourceEdnPath",
-          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -171,15 +180,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "wasmPath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WasmPath",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.publish-size-artifact",
@@ -187,15 +187,51 @@
     },
     "recompute-page-size": {
       "apiName": "recompute-page-size",
-      "description": "Triggers recomputation of rendered dimensions for a page using the associated size computation artifact, applying rotation before size.",
+      "description": "Triggers recomputation of the page size artifact using the preview_size WASM or Clojure computation.",
       "displayName": "Recompute Page Size",
       "operations": [
         {
-          "objectTypeApiName": "PreviewPage",
+          "objectTypeApiName": "SizeComputationArtifact",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "artifactDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ArtifactDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "computationMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ComputationMode",
+          "required": true,
+          "typeClasses": []
+        },
+        "computedSizeBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ComputedSizeBytes",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -205,21 +241,21 @@
           "required": true,
           "typeClasses": []
         },
-        "documentId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DocumentId",
-          "required": false,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -285,76 +321,31 @@
             }
           }
         },
-        "listingId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ListingId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "mediaHeightPoints": {
+        "publishedAt": {
           "dataType": {
-            "type": "double"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "MediaHeightPoints",
+          "displayName": "PublishedAt",
           "required": false,
           "typeClasses": []
         },
-        "mediaWidthPoints": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "MediaWidthPoints",
-          "required": false,
-          "typeClasses": []
-        },
-        "pageId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PageId",
-          "required": true,
-          "typeClasses": []
-        },
-        "pageIndex": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "PageIndex",
-          "required": true,
-          "typeClasses": []
-        },
-        "printedLabel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PrintedLabel",
-          "required": true,
-          "typeClasses": []
-        },
-        "renderedWidthPixels": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "RenderedWidthPixels",
+          "displayName": "RepositoryAnchorId",
           "required": false,
-          "typeClasses": []
-        },
-        "rotationDegrees": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "RotationDegrees",
-          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -381,7 +372,7 @@
     },
     "register-preview-document": {
       "apiName": "register-preview-document",
-      "description": "Registers a new document in the mokuroku catalog with ISIC classification and page count metadata.",
+      "description": "Registers a new preview document within a catalog listing, establishing its document key and page count.",
       "displayName": "Register Preview Document",
       "operations": [
         {
@@ -390,12 +381,12 @@
         }
       ],
       "parameters": {
-        "catalogEntryDate": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CatalogEntryDate",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -408,12 +399,12 @@
           "required": true,
           "typeClasses": []
         },
-        "documentId": {
+        "documentKey": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DocumentId",
+          "displayName": "DocumentKey",
           "required": true,
           "typeClasses": []
         },
@@ -423,6 +414,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -497,13 +497,40 @@
           "required": false,
           "typeClasses": []
         },
-        "isicCode": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "IsicCode",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pageCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PageCount",
           "required": true,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "title": {
@@ -512,15 +539,6 @@
           },
           "description": "",
           "displayName": "Title",
-          "required": true,
-          "typeClasses": []
-        },
-        "totalPageCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "TotalPageCount",
           "required": true,
           "typeClasses": []
         },
@@ -548,15 +566,24 @@
     },
     "select-page-for-rendering": {
       "apiName": "select-page-for-rendering",
-      "description": "Sets the selected page index on a catalog listing, triggering page/render to draw the selected page above the listing.",
+      "description": "Marks a page as selected for rendering by hanmen, placing it above the listing.",
       "displayName": "Select Page for Rendering",
       "operations": [
         {
-          "objectTypeApiName": "CatalogListing",
+          "objectTypeApiName": "PreviewPage",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -566,21 +593,21 @@
           "required": true,
           "typeClasses": []
         },
-        "documentId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DocumentId",
-          "required": true,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -646,48 +673,57 @@
             }
           }
         },
-        "hasImageHref": {
+        "isSelected": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "HasImageHref",
-          "required": true,
-          "typeClasses": []
-        },
-        "isVisible": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsVisible",
+          "displayName": "IsSelected",
           "required": false,
           "typeClasses": []
         },
-        "listingId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ListingId",
-          "required": true,
-          "typeClasses": []
-        },
-        "listingRenderTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ListingRenderTimestamp",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "selectedPageIndex": {
+        "pageIndex": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "SelectedPageIndex",
+          "displayName": "PageIndex",
+          "required": true,
+          "typeClasses": []
+        },
+        "printedLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PrintedLabel",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "rotationDegrees": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RotationDegrees",
           "required": true,
           "typeClasses": []
         },
@@ -715,31 +751,22 @@
     },
     "spend-browse-grant": {
       "apiName": "spend-browse-grant",
-      "description": "Records that the host has spent the fs/browse grant to produce a rendered page value for a given page index.",
+      "description": "Spends a browse grant against the fs/browse capability, enabling the host to hand over page values.",
       "displayName": "Spend Browse Grant",
       "operations": [
         {
-          "objectTypeApiName": "RenderedPageValue",
+          "objectTypeApiName": "BrowseGrant",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "appliedRotation": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AppliedRotation",
-          "required": true,
-          "typeClasses": []
-        },
-        "computedSize": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "ComputedSize",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -757,6 +784,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -822,49 +858,58 @@
             }
           }
         },
-        "grantSpentTimestamp": {
+        "grantScope": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "GrantSpentTimestamp",
-          "required": false,
+          "displayName": "GrantScope",
+          "required": true,
           "typeClasses": []
         },
-        "hasPlacedMarks": {
+        "isSpent": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "HasPlacedMarks",
+          "displayName": "IsSpent",
           "required": false,
           "typeClasses": []
         },
-        "pageId": {
+        "issuedAt": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "PageId",
-          "required": false,
-          "typeClasses": []
-        },
-        "pageValueId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PageValueId",
+          "displayName": "IssuedAt",
           "required": true,
           "typeClasses": []
         },
-        "sourcePageIndex": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "remainingQuota": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "SourcePageIndex",
+          "displayName": "RemainingQuota",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -892,117 +937,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-preview under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
-    "CatalogListing": {
+    "BrowseGrant": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1011,20 +1048,247 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentDocument",
-          "cardinality": "ONE",
-          "displayName": "parentDocument",
-          "foreignKeyPropertyApiName": "documentId",
-          "linkTypeRid": "ri.PreviewDocument.document-has-listing.CatalogListing",
+          "apiName": "authorizedListings",
+          "cardinality": "MANY",
+          "displayName": "authorizedListings",
+          "linkTypeRid": "ri.BrowseGrant.grant-authorizes-browse.CatalogListing",
+          "objectTypeApiName": "CatalogListing",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "BrowseGrant",
+        "datasources": [],
+        "description": "A grant that authorizes spending of the fs/browse capability; the host supplies the provider function and the grant is spent there.",
+        "displayName": "Browse Grant",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BrowseGrant.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.BrowseGrant.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.BrowseGrant.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.BrowseGrant.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.BrowseGrant.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.BrowseGrant.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "grantScope": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GrantScope",
+            "rid": "ri.BrowseGrant.grantScope",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isSpent": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsSpent",
+            "rid": "ri.BrowseGrant.isSpent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "issuedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "IssuedAt",
+            "rid": "ri.BrowseGrant.issuedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BrowseGrant.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "remainingQuota": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RemainingQuota",
+            "rid": "ri.BrowseGrant.remainingQuota",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BrowseGrant.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.BrowseGrant.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.BrowseGrant.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.BrowseGrant",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "CatalogListing": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "documents",
+          "cardinality": "MANY",
+          "displayName": "documents",
+          "linkTypeRid": "ri.CatalogListing.catalog-contains-document.PreviewDocument",
           "objectTypeApiName": "PreviewDocument",
           "status": "ACTIVE"
         },
         {
-          "apiName": "referencedPages",
-          "cardinality": "MANY",
-          "displayName": "referencedPages",
-          "linkTypeRid": "ri.CatalogListing.listing-references-page.PreviewPage",
-          "objectTypeApiName": "PreviewPage",
+          "apiName": "grant",
+          "cardinality": "ONE",
+          "displayName": "grant",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.BrowseGrant.grant-authorizes-browse.CatalogListing",
+          "objectTypeApiName": "BrowseGrant",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.app-preview-to-repository-anchor.CatalogListing",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.app-preview-to-canonical-parent.CatalogListing",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1032,7 +1296,7 @@
         "aliases": [],
         "apiName": "CatalogListing",
         "datasources": [],
-        "description": "The listing view of a document's pages when no page has been selected for rendering, or the listing with a selected page drawn above it.",
+        "description": "A top-level catalog entry that aggregates preview documents and their pages for browsing on mokuroku.",
         "displayName": "Catalog Listing",
         "icon": {
           "color": "#2D72D2",
@@ -1040,8 +1304,32 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "listingId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CatalogListing.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "catalogName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CatalogName",
+            "rid": "ri.CatalogListing.catalogName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1054,12 +1342,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "documentId": {
+          "domainSlug": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DocumentId",
-            "rid": "ri.CatalogListing.documentId",
+            "displayName": "DomainSlug",
+            "rid": "ri.CatalogListing.domainSlug",
             "status": {
               "type": "active"
             },
@@ -1072,6 +1360,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.CatalogListing.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.CatalogListing.entityId",
             "status": {
               "type": "active"
             },
@@ -1102,60 +1402,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hasImageHref": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "HasImageHref",
-            "rid": "ri.CatalogListing.hasImageHref",
+            "displayName": "IsActive",
+            "rid": "ri.CatalogListing.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVisible": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsVisible",
-            "rid": "ri.CatalogListing.isVisible",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "listingId": {
+          "isicCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ListingId",
-            "rid": "ri.CatalogListing.listingId",
+            "displayName": "IsicCode",
+            "rid": "ri.CatalogListing.isicCode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "listingRenderTimestamp": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ListingRenderTimestamp",
-            "rid": "ri.CatalogListing.listingRenderTimestamp",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CatalogListing.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "selectedPageIndex": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "SelectedPageIndex",
-            "rid": "ri.CatalogListing.selectedPageIndex",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CatalogListing.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1189,14 +1477,14 @@
         },
         "rid": "ri.CatalogListing",
         "status": "ACTIVE",
-        "titleProperty": "listingId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "PreviewDocument": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1205,19 +1493,20 @@
       },
       "linkTypes": [
         {
+          "apiName": "catalog",
+          "cardinality": "ONE",
+          "displayName": "catalog",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CatalogListing.catalog-contains-document.PreviewDocument",
+          "objectTypeApiName": "CatalogListing",
+          "status": "ACTIVE"
+        },
+        {
           "apiName": "pages",
           "cardinality": "MANY",
           "displayName": "pages",
           "linkTypeRid": "ri.PreviewDocument.document-contains-page.PreviewPage",
           "objectTypeApiName": "PreviewPage",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "listings",
-          "cardinality": "MANY",
-          "displayName": "listings",
-          "linkTypeRid": "ri.PreviewDocument.document-has-listing.CatalogListing",
-          "objectTypeApiName": "CatalogListing",
           "status": "ACTIVE"
         }
       ],
@@ -1225,7 +1514,7 @@
         "aliases": [],
         "apiName": "PreviewDocument",
         "datasources": [],
-        "description": "A source document (e.g., PDF) that is cataloged in mokuroku and available for page-level preview rendering.",
+        "description": "A registered document within a catalog listing, identified by its document key rather than printed label.",
         "displayName": "Preview Document",
         "icon": {
           "color": "#2D72D2",
@@ -1233,14 +1522,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "documentId",
+        "primaryKey": "entityId",
         "properties": {
-          "catalogEntryDate": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CatalogEntryDate",
-            "rid": "ri.PreviewDocument.catalogEntryDate",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PreviewDocument.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1259,12 +1548,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "documentId": {
+          "documentKey": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DocumentId",
-            "rid": "ri.PreviewDocument.documentId",
+            "displayName": "DocumentKey",
+            "rid": "ri.PreviewDocument.documentKey",
             "status": {
               "type": "active"
             },
@@ -1277,6 +1566,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.PreviewDocument.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.PreviewDocument.entityId",
             "status": {
               "type": "active"
             },
@@ -1319,12 +1620,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isicCode": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "IsicCode",
-            "rid": "ri.PreviewDocument.isicCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PreviewDocument.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pageCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "PageCount",
+            "rid": "ri.PreviewDocument.pageCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.PreviewDocument.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PreviewDocument.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1337,18 +1674,6 @@
             },
             "displayName": "Title",
             "rid": "ri.PreviewDocument.title",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "totalPageCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "TotalPageCount",
-            "rid": "ri.PreviewDocument.totalPageCount",
             "status": {
               "type": "active"
             },
@@ -1382,14 +1707,14 @@
         },
         "rid": "ri.PreviewDocument",
         "status": "ACTIVE",
-        "titleProperty": "documentId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "PreviewPage": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1398,10 +1723,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentDocument",
+          "apiName": "document",
           "cardinality": "ONE",
-          "displayName": "parentDocument",
-          "foreignKeyPropertyApiName": "documentId",
+          "displayName": "document",
+          "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.PreviewDocument.document-contains-page.PreviewPage",
           "objectTypeApiName": "PreviewDocument",
           "status": "ACTIVE"
@@ -1410,7 +1735,7 @@
           "apiName": "sizeArtifacts",
           "cardinality": "MANY",
           "displayName": "sizeArtifacts",
-          "linkTypeRid": "ri.PreviewPage.page-has-computed-size.SizeComputationArtifact",
+          "linkTypeRid": "ri.PreviewPage.page-has-size-artifact.SizeComputationArtifact",
           "objectTypeApiName": "SizeComputationArtifact",
           "status": "ACTIVE"
         },
@@ -1418,17 +1743,8 @@
           "apiName": "renderedValues",
           "cardinality": "MANY",
           "displayName": "renderedValues",
-          "linkTypeRid": "ri.PreviewPage.page-has-rendered-value.RenderedPageValue",
+          "linkTypeRid": "ri.PreviewPage.page-renders-to-value.RenderedPageValue",
           "objectTypeApiName": "RenderedPageValue",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "referencingListing",
-          "cardinality": "ONE",
-          "displayName": "referencingListing",
-          "foreignKeyPropertyApiName": "listingId",
-          "linkTypeRid": "ri.CatalogListing.listing-references-page.PreviewPage",
-          "objectTypeApiName": "CatalogListing",
           "status": "ACTIVE"
         }
       ],
@@ -1436,7 +1752,7 @@
         "aliases": [],
         "apiName": "PreviewPage",
         "datasources": [],
-        "description": "A single page within a preview document, identified by zero-based index rather than printed label, carrying rotation and media size metadata.",
+        "description": "A single page within a preview document, identified by page index rather than printed label.",
         "displayName": "Preview Page",
         "icon": {
           "color": "#2D72D2",
@@ -1444,8 +1760,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "pageId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PreviewPage.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1458,24 +1786,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "documentId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DocumentId",
-            "rid": "ri.PreviewPage.documentId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.PreviewPage.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.PreviewPage.entityId",
             "status": {
               "type": "active"
             },
@@ -1506,48 +1834,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "listingId": {
+          "isSelected": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsSelected",
+            "rid": "ri.PreviewPage.isSelected",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ListingId",
-            "rid": "ri.PreviewPage.listingId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "mediaHeightPoints": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "MediaHeightPoints",
-            "rid": "ri.PreviewPage.mediaHeightPoints",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "mediaWidthPoints": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "MediaWidthPoints",
-            "rid": "ri.PreviewPage.mediaWidthPoints",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "pageId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "PageId",
-            "rid": "ri.PreviewPage.pageId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PreviewPage.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1578,12 +1882,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "renderedWidthPixels": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "RenderedWidthPixels",
-            "rid": "ri.PreviewPage.renderedWidthPixels",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PreviewPage.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1629,14 +1933,14 @@
         },
         "rid": "ri.PreviewPage",
         "status": "ACTIVE",
-        "titleProperty": "pageId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "RenderedPageValue": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1645,11 +1949,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourcePage",
+          "apiName": "page",
           "cardinality": "ONE",
-          "displayName": "sourcePage",
-          "foreignKeyPropertyApiName": "pageId",
-          "linkTypeRid": "ri.PreviewPage.page-has-rendered-value.RenderedPageValue",
+          "displayName": "page",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.PreviewPage.page-renders-to-value.RenderedPageValue",
           "objectTypeApiName": "PreviewPage",
           "status": "ACTIVE"
         }
@@ -1658,7 +1962,7 @@
         "aliases": [],
         "apiName": "RenderedPageValue",
         "datasources": [],
-        "description": "A page value handed over by the host after spending the fs/browse grant, containing size, rotation, and placed marks for rendering.",
+        "description": "A page value handed over by a host that has spent a browse grant, containing size, rotation, and placed marks for rendering.",
         "displayName": "Rendered Page Value",
         "icon": {
           "color": "#2D72D2",
@@ -1666,26 +1970,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "pageValueId",
+        "primaryKey": "entityId",
         "properties": {
-          "appliedRotation": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "AppliedRotation",
-            "rid": "ri.RenderedPageValue.appliedRotation",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "computedSize": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "ComputedSize",
-            "rid": "ri.RenderedPageValue.computedSize",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RenderedPageValue.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1716,6 +2008,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.RenderedPageValue.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1740,60 +2044,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "grantSpentTimestamp": {
+          "imageHref": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ImageHref",
+            "rid": "ri.RenderedPageValue.imageHref",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RenderedPageValue.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "placedMarks": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PlacedMarks",
+            "rid": "ri.RenderedPageValue.placedMarks",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "renderedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "GrantSpentTimestamp",
-            "rid": "ri.RenderedPageValue.grantSpentTimestamp",
+            "displayName": "RenderedAt",
+            "rid": "ri.RenderedPageValue.renderedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hasPlacedMarks": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "HasPlacedMarks",
-            "rid": "ri.RenderedPageValue.hasPlacedMarks",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "pageId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "PageId",
-            "rid": "ri.RenderedPageValue.pageId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "pageValueId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "PageValueId",
-            "rid": "ri.RenderedPageValue.pageValueId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sourcePageIndex": {
+          "renderedRotation": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "SourcePageIndex",
-            "rid": "ri.RenderedPageValue.sourcePageIndex",
+            "displayName": "RenderedRotation",
+            "rid": "ri.RenderedPageValue.renderedRotation",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "renderedSize": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "RenderedSize",
+            "rid": "ri.RenderedPageValue.renderedSize",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RenderedPageValue.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1827,14 +2155,14 @@
         },
         "rid": "ri.RenderedPageValue",
         "status": "ACTIVE",
-        "titleProperty": "pageValueId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SizeComputationArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1843,11 +2171,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourcePage",
+          "apiName": "page",
           "cardinality": "ONE",
-          "displayName": "sourcePage",
-          "foreignKeyPropertyApiName": "pageId",
-          "linkTypeRid": "ri.PreviewPage.page-has-computed-size.SizeComputationArtifact",
+          "displayName": "page",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.PreviewPage.page-has-size-artifact.SizeComputationArtifact",
           "objectTypeApiName": "PreviewPage",
           "status": "ACTIVE"
         }
@@ -1856,7 +2184,7 @@
         "aliases": [],
         "apiName": "SizeComputationArtifact",
         "datasources": [],
-        "description": "A WASM-compiled artifact produced by aiueos/preview_size that computes page dimensions, with provenance and publication metadata.",
+        "description": "An artifact produced by the preview_size computation (WASM or Clojure) representing a computed page size.",
         "displayName": "Size Computation Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1864,26 +2192,50 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "artifactId",
+        "primaryKey": "entityId",
         "properties": {
-          "artifactId": {
+          "artifactDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtifactId",
-            "rid": "ri.SizeComputationArtifact.artifactId",
+            "displayName": "ArtifactDigest",
+            "rid": "ri.SizeComputationArtifact.artifactDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "buildTimestamp": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "BuildTimestamp",
-            "rid": "ri.SizeComputationArtifact.buildTimestamp",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SizeComputationArtifact.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "computationMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ComputationMode",
+            "rid": "ri.SizeComputationArtifact.computationMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "computedSizeBytes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ComputedSizeBytes",
+            "rid": "ri.SizeComputationArtifact.computedSizeBytes",
             "status": {
               "type": "active"
             },
@@ -1914,6 +2266,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.SizeComputationArtifact.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1938,60 +2302,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.SizeComputationArtifact.isPublished",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SizeComputationArtifact.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pageId": {
+          "publishedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "PageId",
-            "rid": "ri.SizeComputationArtifact.pageId",
+            "displayName": "PublishedAt",
+            "rid": "ri.SizeComputationArtifact.publishedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "provenanceEdnPath": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProvenanceEdnPath",
-            "rid": "ri.SizeComputationArtifact.provenanceEdnPath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "publicationEdnPath": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "PublicationEdnPath",
-            "rid": "ri.SizeComputationArtifact.publicationEdnPath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sourceEdnPath": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SourceEdnPath",
-            "rid": "ri.SizeComputationArtifact.sourceEdnPath",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SizeComputationArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2021,13 +2361,70 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "wasmPath": {
+          }
+        },
+        "rid": "ri.SizeComputationArtifact",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "appPreviewGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "appPreviewGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.app-preview-to-repository-anchor.CatalogListing",
+          "objectTypeApiName": "CatalogListing",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "WasmPath",
-            "rid": "ri.SizeComputationArtifact.wasmPath",
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
             "status": {
               "type": "active"
             },
@@ -2035,59 +2432,112 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.SizeComputationArtifact",
+        "rid": "ri.gov.RepositoryAnchor",
         "status": "ACTIVE",
-        "titleProperty": "artifactId"
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "appPreviewDomainItems",
+          "cardinality": "MANY",
+          "displayName": "appPreviewDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.app-preview-to-canonical-parent.CatalogListing",
+          "objectTypeApiName": "CatalogListing",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppPreview",
-    "description": "Ontology for the mokuroku-based document preview system that renders selected pages from PDF documents with rotation-aware sizing, identity-by-index semantics, and WASM-compiled size computation.",
-    "displayName": "App Preview Ontology",
+    "description": "Ontology for the app-preview domain: catalog listings, preview documents, pages, size computations, rendered page values, and browse grants governing fs/browse capability.",
+    "displayName": "Preview on Mokuroku",
     "rid": "ri.ontology.main.ontology.network-awai-app-preview-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

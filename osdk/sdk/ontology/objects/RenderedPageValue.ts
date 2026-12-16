@@ -17,37 +17,33 @@ import type {
 
 export namespace RenderedPageValue {
   export type PropertyKeys =
-    | 'appliedRotation'
-    | 'computedSize'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'grantSpentTimestamp'
-    | 'hasPlacedMarks'
-    | 'pageId'
-    | 'pageValueId'
-    | 'sourcePageIndex'
+    | 'imageHref'
+    | 'ontologyVerificationState'
+    | 'placedMarks'
+    | 'renderedAt'
+    | 'renderedRotation'
+    | 'renderedSize'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourcePage: $SingleLinkAccessor<PreviewPage>;
+    readonly page: $SingleLinkAccessor<PreviewPage>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AppliedRotation'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly appliedRotation: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ComputedSize'
-     */
-    readonly computedSize: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,6 +59,12 @@ export namespace RenderedPageValue {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -75,33 +77,45 @@ export namespace RenderedPageValue {
     /**
      *   property status: active
      *
-     *   display name: 'GrantSpentTimestamp'
+     *   display name: 'ImageHref'
      */
-    readonly grantSpentTimestamp: $PropType['timestamp'] | undefined;
+    readonly imageHref: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HasPlacedMarks'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly hasPlacedMarks: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PageId'
+     *   display name: 'PlacedMarks'
      */
-    readonly pageId: $PropType['string'] | undefined;
+    readonly placedMarks: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PageValueId'
+     *   display name: 'RenderedAt'
      */
-    readonly pageValueId: $PropType['string'];
+    readonly renderedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourcePageIndex'
+     *   display name: 'RenderedRotation'
      */
-    readonly sourcePageIndex: $PropType['integer'] | undefined;
+    readonly renderedRotation: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RenderedSize'
+     */
+    readonly renderedSize: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,16 +149,16 @@ export interface RenderedPageValue extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'RenderedPageValue';
-  primaryKeyApiName: 'pageValueId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: RenderedPageValue.ObjectSet;
     props: RenderedPageValue.Props;
     linksType: RenderedPageValue.Links;
     strictProps: RenderedPageValue.StrictProps;
-    requiredProps: 'pageValueId';
+    requiredProps: 'entityId';
     apiName: 'RenderedPageValue';
-    description: 'A page value handed over by the host after spending the fs/browse grant, containing size, rotation, and placed marks for rendering.';
+    description: 'A page value handed over by a host that has spent a browse grant, containing size, rotation, and placed marks for rendering.';
     displayName: 'Rendered Page Value';
     icon: {
       type: 'blueprint';
@@ -153,30 +167,24 @@ export interface RenderedPageValue extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourcePage: $ObjectMetadata.Link<PreviewPage, false>;
+      page: $ObjectMetadata.Link<PreviewPage, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'pageValueId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AppliedRotation'
+       *   display name: 'CanonicalTargetId'
        */
-      appliedRotation: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ComputedSize'
-       */
-      computedSize: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,6 +200,12 @@ export interface RenderedPageValue extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -204,33 +218,45 @@ export interface RenderedPageValue extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GrantSpentTimestamp'
+       *   display name: 'ImageHref'
        */
-      grantSpentTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      imageHref: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HasPlacedMarks'
+       *   display name: 'OntologyVerificationState'
        */
-      hasPlacedMarks: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PageId'
+       *   display name: 'PlacedMarks'
        */
-      pageId: $PropertyDef<'string', 'nullable', 'single'>;
+      placedMarks: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PageValueId'
+       *   display name: 'RenderedAt'
        */
-      pageValueId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      renderedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourcePageIndex'
+       *   display name: 'RenderedRotation'
        */
-      sourcePageIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      renderedRotation: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RenderedSize'
+       */
+      renderedSize: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +272,7 @@ export interface RenderedPageValue extends $ObjectTypeDefinition {
     };
     rid: 'ri.RenderedPageValue';
     status: 'ACTIVE';
-    titleProperty: 'pageValueId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +282,7 @@ export const RenderedPageValue = {
   type: 'object',
   apiName: 'RenderedPageValue',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'pageValueId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.RenderedPageValue',

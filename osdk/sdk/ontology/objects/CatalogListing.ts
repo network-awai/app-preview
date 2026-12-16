@@ -2,7 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PreviewDocument } from './PreviewDocument.js';
-import type { PreviewPage } from './PreviewPage.js';
+import type { BrowseGrant } from './BrowseGrant.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +20,41 @@ import type {
 
 export namespace CatalogListing {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'catalogName'
     | 'createdAt'
-    | 'documentId'
+    | 'domainSlug'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasImageHref'
-    | 'isVisible'
-    | 'listingId'
-    | 'listingRenderTimestamp'
-    | 'selectedPageIndex'
+    | 'isActive'
+    | 'isicCode'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentDocument: $SingleLinkAccessor<PreviewDocument>;
-    readonly referencedPages: PreviewPage.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly documents: PreviewDocument.ObjectSet;
+    readonly grant: $SingleLinkAccessor<BrowseGrant>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CatalogName'
+     */
+    readonly catalogName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,15 +64,21 @@ export namespace CatalogListing {
     /**
      *   property status: active
      *
-     *   display name: 'DocumentId'
+     *   display name: 'DomainSlug'
      */
-    readonly documentId: $PropType['string'] | undefined;
+    readonly domainSlug: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -70,33 +94,27 @@ export namespace CatalogListing {
     /**
      *   property status: active
      *
-     *   display name: 'HasImageHref'
+     *   display name: 'IsActive'
      */
-    readonly hasImageHref: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsVisible'
+     *   display name: 'IsicCode'
      */
-    readonly isVisible: $PropType['boolean'] | undefined;
+    readonly isicCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ListingId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly listingId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ListingRenderTimestamp'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly listingRenderTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SelectedPageIndex'
-     */
-    readonly selectedPageIndex: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +148,16 @@ export interface CatalogListing extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CatalogListing';
-  primaryKeyApiName: 'listingId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CatalogListing.ObjectSet;
     props: CatalogListing.Props;
     linksType: CatalogListing.Links;
     strictProps: CatalogListing.StrictProps;
-    requiredProps: 'listingId';
+    requiredProps: 'entityId';
     apiName: 'CatalogListing';
-    description: "The listing view of a document's pages when no page has been selected for rendering, or the listing with a selected page drawn above it.";
+    description: 'A top-level catalog entry that aggregates preview documents and their pages for browsing on mokuroku.';
     displayName: 'Catalog Listing';
     icon: {
       type: 'blueprint';
@@ -148,19 +166,33 @@ export interface CatalogListing extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentDocument: $ObjectMetadata.Link<PreviewDocument, false>;
-      referencedPages: $ObjectMetadata.Link<PreviewPage, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      documents: $ObjectMetadata.Link<PreviewDocument, true>;
+      grant: $ObjectMetadata.Link<BrowseGrant, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'listingId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CatalogName'
+       */
+      catalogName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,15 +202,21 @@ export interface CatalogListing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DocumentId'
+       *   display name: 'DomainSlug'
        */
-      documentId: $PropertyDef<'string', 'nullable', 'single'>;
+      domainSlug: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +232,27 @@ export interface CatalogListing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasImageHref'
+       *   display name: 'IsActive'
        */
-      hasImageHref: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsVisible'
+       *   display name: 'IsicCode'
        */
-      isVisible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isicCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ListingId'
+       *   display name: 'OntologyVerificationState'
        */
-      listingId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ListingRenderTimestamp'
+       *   display name: 'RepositoryAnchorId'
        */
-      listingRenderTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SelectedPageIndex'
-       */
-      selectedPageIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +268,7 @@ export interface CatalogListing extends $ObjectTypeDefinition {
     };
     rid: 'ri.CatalogListing';
     status: 'ACTIVE';
-    titleProperty: 'listingId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +278,7 @@ export const CatalogListing = {
   type: 'object',
   apiName: 'CatalogListing',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'listingId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CatalogListing',

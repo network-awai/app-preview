@@ -4,7 +4,6 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PreviewDocument } from './PreviewDocument.js';
 import type { SizeComputationArtifact } from './SizeComputationArtifact.js';
 import type { RenderedPageValue } from './RenderedPageValue.js';
-import type { CatalogListing } from './CatalogListing.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,30 +19,34 @@ import type {
 
 export namespace PreviewPage {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'documentId'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'listingId'
-    | 'mediaHeightPoints'
-    | 'mediaWidthPoints'
-    | 'pageId'
+    | 'isSelected'
+    | 'ontologyVerificationState'
     | 'pageIndex'
     | 'printedLabel'
-    | 'renderedWidthPixels'
+    | 'repositoryAnchorId'
     | 'rotationDegrees'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentDocument: $SingleLinkAccessor<PreviewDocument>;
-    readonly referencingListing: $SingleLinkAccessor<CatalogListing>;
+    readonly document: $SingleLinkAccessor<PreviewDocument>;
     readonly renderedValues: RenderedPageValue.ObjectSet;
     readonly sizeArtifacts: SizeComputationArtifact.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,15 +56,15 @@ export namespace PreviewPage {
     /**
      *   property status: active
      *
-     *   display name: 'DocumentId'
-     */
-    readonly documentId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -77,27 +80,15 @@ export namespace PreviewPage {
     /**
      *   property status: active
      *
-     *   display name: 'ListingId'
+     *   display name: 'IsSelected'
      */
-    readonly listingId: $PropType['string'] | undefined;
+    readonly isSelected: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MediaHeightPoints'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly mediaHeightPoints: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'MediaWidthPoints'
-     */
-    readonly mediaWidthPoints: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'PageId'
-     */
-    readonly pageId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -113,9 +104,9 @@ export namespace PreviewPage {
     /**
      *   property status: active
      *
-     *   display name: 'RenderedWidthPixels'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly renderedWidthPixels: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -155,16 +146,16 @@ export interface PreviewPage extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PreviewPage';
-  primaryKeyApiName: 'pageId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PreviewPage.ObjectSet;
     props: PreviewPage.Props;
     linksType: PreviewPage.Links;
     strictProps: PreviewPage.StrictProps;
-    requiredProps: 'pageId';
+    requiredProps: 'entityId';
     apiName: 'PreviewPage';
-    description: 'A single page within a preview document, identified by zero-based index rather than printed label, carrying rotation and media size metadata.';
+    description: 'A single page within a preview document, identified by page index rather than printed label.';
     displayName: 'Preview Page';
     icon: {
       type: 'blueprint';
@@ -173,21 +164,26 @@ export interface PreviewPage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentDocument: $ObjectMetadata.Link<PreviewDocument, false>;
-      referencingListing: $ObjectMetadata.Link<CatalogListing, false>;
+      document: $ObjectMetadata.Link<PreviewDocument, false>;
       renderedValues: $ObjectMetadata.Link<RenderedPageValue, true>;
       sizeArtifacts: $ObjectMetadata.Link<SizeComputationArtifact, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'pageId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,15 +193,15 @@ export interface PreviewPage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DocumentId'
-       */
-      documentId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,27 +217,15 @@ export interface PreviewPage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ListingId'
+       *   display name: 'IsSelected'
        */
-      listingId: $PropertyDef<'string', 'nullable', 'single'>;
+      isSelected: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MediaHeightPoints'
+       *   display name: 'OntologyVerificationState'
        */
-      mediaHeightPoints: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'MediaWidthPoints'
-       */
-      mediaWidthPoints: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'PageId'
-       */
-      pageId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -257,9 +241,9 @@ export interface PreviewPage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RenderedWidthPixels'
+       *   display name: 'RepositoryAnchorId'
        */
-      renderedWidthPixels: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -281,7 +265,7 @@ export interface PreviewPage extends $ObjectTypeDefinition {
     };
     rid: 'ri.PreviewPage';
     status: 'ACTIVE';
-    titleProperty: 'pageId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -291,7 +275,7 @@ export const PreviewPage = {
   type: 'object',
   apiName: 'PreviewPage',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'pageId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PreviewPage',
