@@ -11,7 +11,10 @@ export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
+  BrowseGrant,
   CatalogListing,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   PreviewDocument,
   PreviewPage,
   RenderedPageValue,

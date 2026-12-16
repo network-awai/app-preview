@@ -6,103 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-preview")
   (:iri-base "https://itonami.cloud/ns/app-preview#")
-
-  (class :app-preview/PreviewDocument
-    (:extends [:kotoba/Resource])
-    (:implements [:app-preview/DomainGovernedArtifact])
-    (:primary-key :app-preview/documentId)
-    (:required [:app-preview/documentId :app-preview/title :app-preview/isicCode :app-preview/totalPageCount :app-preview/catalogEntryDate :app-preview/hasFrontMatter])
-    (:invariant "Page identity is the zero-based page index, never the printed label; documents with front matter may have duplicate labels and roman-numbere")
-    (:meaning "governs the identity semantics of preview pages"))
-
-  (class :app-preview/PreviewPage
-    (:extends [:kotoba/Resource])
-    (:implements [:app-preview/DomainGovernedArtifact])
-    (:primary-key :app-preview/pageId)
-    (:required [:app-preview/pageId :app-preview/pageIndex :app-preview/printedLabel :app-preview/rotationDegrees :app-preview/mediaWidthPoints :app-preview/mediaHeightPoints :app-preview/renderedWidthPixels :app-preview/documentId :app-preview/listingId])
-    (:invariant "Rotation is always applied before the size is reported; a PDF page carries a rotation independent of its media dimensions.")
-    (:meaning "enforces the ordering of rotation and size computation"))
-
-  (class :app-preview/SizeComputationArtifact
-    (:extends [:kotoba/Resource])
-    (:implements [:app-preview/DomainGovernedArtifact])
-    (:primary-key :app-preview/artifactId)
-    (:required [:app-preview/artifactId :app-preview/wasmPath :app-preview/sourceEdnPath :app-preview/provenanceEdnPath :app-preview/publicationEdnPath :app-preview/buildTimestamp :app-preview/isPublished :app-preview/pageId])
-    (:invariant "Nothing in the preview repository performs the fs/browse effect; the host supplies the provider function and that is where the grant is spen")
-    (:meaning "governs the fs/browse capability boundary"))
-
-  (class :app-preview/RenderedPageValue
-    (:extends [:kotoba/Resource])
-    (:implements [:app-preview/DomainGovernedArtifact])
-    (:primary-key :app-preview/pageValueId)
-    (:required [:app-preview/pageValueId :app-preview/sourcePageIndex :app-preview/computedSize :app-preview/appliedRotation :app-preview/hasPlacedMarks :app-preview/grantSpentTimestamp :app-preview/pageId])
-    (:invariant "Decoding is not the responsibility of this repository; without :pages the listing renders as-is, and without :image-href the drawn page load")
-    (:meaning "separates rendering from decoding responsibility"))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :app-preview/CatalogListing
     (:extends [:kotoba/Resource])
-    (:implements [:app-preview/DomainGovernedArtifact])
-    (:primary-key :app-preview/listingId)
-    (:required [:app-preview/listingId :app-preview/documentId :app-preview/selectedPageIndex :app-preview/hasImageHref :app-preview/listingRenderTimestamp :app-preview/isVisible])
-    (:invariant "Every WASM artifact must carry provenance EDN and publication EDN metadata recording its build inputs and deployment state.")
-    (:meaning "tracks build provenance for size computation artifacts"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :app-preview/entityId)
+    (:required [:app-preview/entityId :app-preview/catalogName :app-preview/isicCode :app-preview/domainSlug :app-preview/isActive])
+    (:invariant "pageIndex must be unique within a document; printedLabel may duplicate across pages.")
+    (:meaning "Establishes that page identity is the page index, not the printed label."))
+
+  (class :app-preview/PreviewDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :app-preview/entityId)
+    (:required [:app-preview/entityId :app-preview/documentKey :app-preview/title :app-preview/pageCount :app-preview/registeredAt :app-preview/hasFrontMatter])
+    (:invariant "remainingQuota must never go below zero; isSpent is set when remainingQuota reaches zero.")
+    (:meaning "Governs the fs/browse capability where the host supplies the provider function and the grant is spent."))
+
+  (class :app-preview/PreviewPage
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :app-preview/entityId)
+    (:required [:app-preview/entityId :app-preview/pageIndex :app-preview/printedLabel :app-preview/rotationDegrees :app-preview/isSelected])
+    (:invariant "renderedSize must be non-negative; imageHref may be absent when CSP is undecided.")
+    (:meaning "Represents a page value handed over by a host that has spent the grant, containing size, rotation, and placed marks."))
+
+  (class :app-preview/SizeComputationArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :app-preview/entityId)
+    (:required [:app-preview/entityId :app-preview/artifactDigest :app-preview/computedSizeBytes :app-preview/computationMode :app-preview/publishedAt])
+    (:invariant "validationDigest must match the artifact digest when executionMode is VALIDATE_AND_EXECUTE.")
+    (:meaning "Tracks the provenance and publication state of size computation artifacts."))
+
+  (class :app-preview/RenderedPageValue
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :app-preview/entityId)
+    (:required [:app-preview/entityId :app-preview/renderedSize :app-preview/renderedRotation :app-preview/placedMarks :app-preview/imageHref :app-preview/renderedAt])
+    (:invariant "isicCode must be a valid ISIC Rev.5 code; domainSlug must match the blueprint identifier.")
+    (:meaning "Ensures catalog listings are governed by ISIC classification and domain slug from blueprint.edn."))
+
+  (class :app-preview/BrowseGrant
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :app-preview/entityId)
+    (:required [:app-preview/entityId :app-preview/grantScope :app-preview/remainingQuota :app-preview/issuedAt :app-preview/isSpent])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A grant that authorizes spending of the fs/browse capability; the host supplies the provider function and the grant is spent there."))
+
+  (relation :app-preview/catalogContainsDocument
+    (:from :app-preview/CatalogListing)
+    (:to :app-preview/PreviewDocument)
+    (:foreign-key :app-preview/entityId))
 
   (relation :app-preview/documentContainsPage
     (:from :app-preview/PreviewDocument)
     (:to :app-preview/PreviewPage)
-    (:foreign-key :app-preview/documentId))
+    (:foreign-key :app-preview/entityId))
 
-  (relation :app-preview/pageHasComputedSize
+  (relation :app-preview/pageHasSizeArtifact
     (:from :app-preview/PreviewPage)
     (:to :app-preview/SizeComputationArtifact)
-    (:foreign-key :app-preview/pageId))
+    (:foreign-key :app-preview/entityId))
 
-  (relation :app-preview/pageHasRenderedValue
+  (relation :app-preview/pageRendersToValue
     (:from :app-preview/PreviewPage)
     (:to :app-preview/RenderedPageValue)
-    (:foreign-key :app-preview/pageId))
+    (:foreign-key :app-preview/entityId))
 
-  (relation :app-preview/documentHasListing
-    (:from :app-preview/PreviewDocument)
+  (relation :app-preview/grantAuthorizesBrowse
+    (:from :app-preview/BrowseGrant)
     (:to :app-preview/CatalogListing)
-    (:foreign-key :app-preview/documentId))
+    (:foreign-key :app-preview/entityId))
 
-  (relation :app-preview/listingReferencesPage
+  (cross-relation :app-preview/appPreviewToRepositoryAnchor
     (:from :app-preview/CatalogListing)
-    (:to :app-preview/PreviewPage)
-    (:foreign-key :app-preview/listingId))
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :app-preview/repositoryAnchorId))
+
+  (cross-relation :app-preview/appPreviewToCanonicalParent
+    (:from :app-preview/CatalogListing)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :app-preview/canonicalTargetId))
 
   (action :app-preview/register-preview-document
     (:target :app-preview/PreviewDocument)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new document in the mokuroku catalog with ISIC classification and page count metadata."))
+    (:meaning "Registers a new preview document within a catalog listing, establishing its document key and page count."))
 
-  (action :app-preview/select-page-for-rendering
-    (:target :app-preview/CatalogListing)
+  (action :app-preview/recompute-page-size
+    (:target :app-preview/SizeComputationArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Sets the selected page index on a catalog listing, triggering page/render to draw the selected page above the listing."))
+    (:meaning "Triggers recomputation of the page size artifact using the preview_size WASM or Clojure computation."))
 
   (action :app-preview/publish-size-artifact
     (:target :app-preview/SizeComputationArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a WASM size computation artifact as published, recording its provenance and publication EDN paths."))
+    (:meaning "Publishes a computed size artifact, binding its validation digest to VALIDATE_AND_EXECUTE mode."))
 
-  (action :app-preview/spend-browse-grant
-    (:target :app-preview/RenderedPageValue)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Records that the host has spent the fs/browse grant to produce a rendered page value for a given page index."))
-
-  (action :app-preview/recompute-page-size
+  (action :app-preview/select-page-for-rendering
     (:target :app-preview/PreviewPage)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers recomputation of rendered dimensions for a page using the associated size computation artifact, applying rotation before size."))
+    (:meaning "Marks a page as selected for rendering by hanmen, placing it above the listing."))
+
+  (action :app-preview/spend-browse-grant
+    (:target :app-preview/BrowseGrant)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Spends a browse grant against the fs/browse capability, enabling the host to hand over page values."))
 
 )

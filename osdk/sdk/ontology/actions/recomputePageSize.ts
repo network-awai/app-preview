@@ -11,23 +11,47 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recomputePageSize {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    artifactDigest: {
+      displayName: 'ArtifactDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    computationMode: {
+      displayName: 'ComputationMode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    computedSizeBytes: {
+      displayName: 'ComputedSizeBytes';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    documentId: {
-      displayName: 'DocumentId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,53 +65,23 @@ export namespace recomputePageSize {
       nullable: false;
       type: 'string';
     };
-    listingId: {
-      displayName: 'ListingId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    mediaHeightPoints: {
-      displayName: 'MediaHeightPoints';
+    publishedAt: {
+      displayName: 'PublishedAt';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'timestamp';
     };
-    mediaWidthPoints: {
-      displayName: 'MediaWidthPoints';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
-    };
-    pageId: {
-      displayName: 'PageId';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
-    };
-    pageIndex: {
-      displayName: 'PageIndex';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    printedLabel: {
-      displayName: 'PrintedLabel';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    renderedWidthPixels: {
-      displayName: 'RenderedWidthPixels';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
-    };
-    rotationDegrees: {
-      displayName: 'RotationDegrees';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -104,34 +98,32 @@ export namespace recomputePageSize {
   };
 
   /**
-   * Triggers recomputation of rendered dimensions for a page using the associated size computation artifact, applying rotation before size.
+   * Triggers recomputation of the page size artifact using the preview_size WASM or Clojure computation.
    */
   export interface Params {
+    readonly artifactDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly computationMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly computedSizeBytes: ActionParam.PrimitiveType<'integer'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly documentId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly listingId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly mediaHeightPoints?: ActionParam.PrimitiveType<'double'> | null;
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly mediaWidthPoints?: ActionParam.PrimitiveType<'double'> | null;
-
-    readonly pageId: ActionParam.PrimitiveType<'string'>;
-
-    readonly pageIndex: ActionParam.PrimitiveType<'integer'>;
-
-    readonly printedLabel: ActionParam.PrimitiveType<'string'>;
-
-    readonly renderedWidthPixels?: ActionParam.PrimitiveType<'double'> | null;
-
-    readonly rotationDegrees: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -141,7 +133,7 @@ export namespace recomputePageSize {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers recomputation of rendered dimensions for a page using the associated size computation artifact, applying rotation before size.
+     * Triggers recomputation of the page size artifact using the preview_size WASM or Clojure computation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recomputePageSize.Params,
@@ -156,35 +148,34 @@ export namespace recomputePageSize {
 }
 
 /**
- * Triggers recomputation of rendered dimensions for a page using the associated size computation artifact, applying rotation before size.
+ * Triggers recomputation of the page size artifact using the preview_size WASM or Clojure computation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} artifactDigest
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} computationMode
+ * @param {ActionParam.PrimitiveType<"integer">} computedSizeBytes
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [documentId]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [listingId]
- * @param {ActionParam.PrimitiveType<"double">} [mediaHeightPoints]
- * @param {ActionParam.PrimitiveType<"double">} [mediaWidthPoints]
- * @param {ActionParam.PrimitiveType<"string">} pageId
- * @param {ActionParam.PrimitiveType<"integer">} pageIndex
- * @param {ActionParam.PrimitiveType<"string">} printedLabel
- * @param {ActionParam.PrimitiveType<"double">} [renderedWidthPixels]
- * @param {ActionParam.PrimitiveType<"integer">} rotationDegrees
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recomputePageSize extends ActionDefinition<recomputePageSize.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recomputePageSize';
-    description: 'Triggers recomputation of rendered dimensions for a page using the associated size computation artifact, applying rotation before size.';
+    description: 'Triggers recomputation of the page size artifact using the preview_size WASM or Clojure computation.';
     displayName: 'Recompute Page Size';
     modifiedEntities: {
-      PreviewPage: {
+      SizeComputationArtifact: {
         created: true;
         modified: false;
       };

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,74 +34,144 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-preview under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
+
+export const objCatalogListing = defineObject({
+  apiName: "CatalogListing",
+  displayName: "Catalog Listing",
+  pluralDisplayName: "Catalog Listings",
+  description: "A top-level catalog entry that aggregates preview documents and their pages for browsing on mokuroku.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    catalogName: str(),
+    isicCode: str(),
+    domainSlug: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
 
 export const objPreviewDocument = defineObject({
   apiName: "PreviewDocument",
   displayName: "Preview Document",
   pluralDisplayName: "Preview Documents",
-  description: "A source document (e.g., PDF) that is cataloged in mokuroku and available for page-level preview rendering.",
-  primaryKeyPropertyApiName: "documentId",
-  titlePropertyApiName: "documentId",
+  description: "A registered document within a catalog listing, identified by its document key rather than printed label.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    documentId: str(),
+    entityId: str(),
+    documentKey: str(),
     title: str(),
-    isicCode: str(),
-    totalPageCount: int(),
-    catalogEntryDate: ts(),
+    pageCount: int(),
+    registeredAt: ts(),
     hasFrontMatter: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,24 +181,23 @@ export const objPreviewPage = defineObject({
   apiName: "PreviewPage",
   displayName: "Preview Page",
   pluralDisplayName: "Preview Pages",
-  description: "A single page within a preview document, identified by zero-based index rather than printed label, carrying rotation and media size metadata.",
-  primaryKeyPropertyApiName: "pageId",
-  titlePropertyApiName: "pageId",
+  description: "A single page within a preview document, identified by page index rather than printed label.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    pageId: str(),
+    entityId: str(),
     pageIndex: int(),
     printedLabel: str(),
     rotationDegrees: int(),
-    mediaWidthPoints: dbl(),
-    mediaHeightPoints: dbl(),
-    renderedWidthPixels: dbl(),
-    documentId: str(),
-    listingId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isSelected: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -135,23 +207,23 @@ export const objSizeComputationArtifact = defineObject({
   apiName: "SizeComputationArtifact",
   displayName: "Size Computation Artifact",
   pluralDisplayName: "Size Computation Artifacts",
-  description: "A WASM-compiled artifact produced by aiueos/preview_size that computes page dimensions, with provenance and publication metadata.",
-  primaryKeyPropertyApiName: "artifactId",
-  titlePropertyApiName: "artifactId",
+  description: "An artifact produced by the preview_size computation (WASM or Clojure) representing a computed page size.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    artifactId: str(),
-    wasmPath: str(),
-    sourceEdnPath: str(),
-    provenanceEdnPath: str(),
-    publicationEdnPath: str(),
-    buildTimestamp: ts(),
-    isPublished: bool(),
-    pageId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    artifactDigest: str(),
+    computedSizeBytes: int(),
+    computationMode: str(),
+    publishedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -161,49 +233,76 @@ export const objRenderedPageValue = defineObject({
   apiName: "RenderedPageValue",
   displayName: "Rendered Page Value",
   pluralDisplayName: "Rendered Page Values",
-  description: "A page value handed over by the host after spending the fs/browse grant, containing size, rotation, and placed marks for rendering.",
-  primaryKeyPropertyApiName: "pageValueId",
-  titlePropertyApiName: "pageValueId",
+  description: "A page value handed over by a host that has spent a browse grant, containing size, rotation, and placed marks for rendering.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    pageValueId: str(),
-    sourcePageIndex: int(),
-    computedSize: dbl(),
-    appliedRotation: int(),
-    hasPlacedMarks: bool(),
-    grantSpentTimestamp: ts(),
-    pageId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    renderedSize: dbl(),
+    renderedRotation: int(),
+    placedMarks: str(),
+    imageHref: str(),
+    renderedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objCatalogListing = defineObject({
-  apiName: "CatalogListing",
-  displayName: "Catalog Listing",
-  pluralDisplayName: "Catalog Listings",
-  description: "The listing view of a document's pages when no page has been selected for rendering, or the listing with a selected page drawn above it.",
-  primaryKeyPropertyApiName: "listingId",
-  titlePropertyApiName: "listingId",
+export const objBrowseGrant = defineObject({
+  apiName: "BrowseGrant",
+  displayName: "Browse Grant",
+  pluralDisplayName: "Browse Grants",
+  description: "A grant that authorizes spending of the fs/browse capability; the host supplies the provider function and the grant is spent there.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    listingId: str(),
-    documentId: str(),
-    selectedPageIndex: int(),
-    hasImageHref: bool(),
-    listingRenderTimestamp: ts(),
-    isVisible: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    grantScope: str(),
+    remainingQuota: int(),
+    issuedAt: ts(),
+    isSpent: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
+});
+
+export const linkCatalogContainsDocument = defineLink({
+  apiName: "catalogContainsDocument",
+  one: {
+    object: objCatalogListing,
+    metadata: {
+      apiName: "documents",
+      displayName: "documents",
+      pluralDisplayName: "documents",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPreviewDocument,
+    metadata: {
+      apiName: "catalog",
+      displayName: "catalog",
+      pluralDisplayName: "catalog",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
 export const linkDocumentContainsPage = defineLink({
@@ -220,17 +319,17 @@ export const linkDocumentContainsPage = defineLink({
   toMany: {
     object: objPreviewPage,
     metadata: {
-      apiName: "parentDocument",
-      displayName: "parentDocument",
-      pluralDisplayName: "parentDocument",
+      apiName: "document",
+      displayName: "document",
+      pluralDisplayName: "document",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "documentId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkPageHasComputedSize = defineLink({
-  apiName: "pageHasComputedSize",
+export const linkPageHasSizeArtifact = defineLink({
+  apiName: "pageHasSizeArtifact",
   one: {
     object: objPreviewPage,
     metadata: {
@@ -243,17 +342,17 @@ export const linkPageHasComputedSize = defineLink({
   toMany: {
     object: objSizeComputationArtifact,
     metadata: {
-      apiName: "sourcePage",
-      displayName: "sourcePage",
-      pluralDisplayName: "sourcePage",
+      apiName: "page",
+      displayName: "page",
+      pluralDisplayName: "page",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "pageId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkPageHasRenderedValue = defineLink({
-  apiName: "pageHasRenderedValue",
+export const linkPageRendersToValue = defineLink({
+  apiName: "pageRendersToValue",
   one: {
     object: objPreviewPage,
     metadata: {
@@ -266,72 +365,95 @@ export const linkPageHasRenderedValue = defineLink({
   toMany: {
     object: objRenderedPageValue,
     metadata: {
-      apiName: "sourcePage",
-      displayName: "sourcePage",
-      pluralDisplayName: "sourcePage",
+      apiName: "page",
+      displayName: "page",
+      pluralDisplayName: "page",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "pageId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkDocumentHasListing = defineLink({
-  apiName: "documentHasListing",
+export const linkGrantAuthorizesBrowse = defineLink({
+  apiName: "grantAuthorizesBrowse",
   one: {
-    object: objPreviewDocument,
+    object: objBrowseGrant,
     metadata: {
-      apiName: "listings",
-      displayName: "listings",
-      pluralDisplayName: "listings",
+      apiName: "authorizedListings",
+      displayName: "authorizedListings",
+      pluralDisplayName: "authorizedListings",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCatalogListing,
     metadata: {
-      apiName: "parentDocument",
-      displayName: "parentDocument",
-      pluralDisplayName: "parentDocument",
+      apiName: "grant",
+      displayName: "grant",
+      pluralDisplayName: "grant",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "documentId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkListingReferencesPage = defineLink({
-  apiName: "listingReferencesPage",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "appPreviewToRepositoryAnchor",
   one: {
-    object: objCatalogListing,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "referencedPages",
-      displayName: "referencedPages",
-      pluralDisplayName: "referencedPages",
+      apiName: "appPreviewGovernedRecords",
+      displayName: "appPreviewGovernedRecords",
+      pluralDisplayName: "appPreviewGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPreviewPage,
+    object: objCatalogListing,
     metadata: {
-      apiName: "referencingListing",
-      displayName: "referencingListing",
-      pluralDisplayName: "referencingListing",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "listingId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "appPreviewToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "appPreviewDomainItems",
+      displayName: "appPreviewDomainItems",
+      pluralDisplayName: "appPreviewDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCatalogListing,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterPreviewDocument = defineCreateObjectAction({
   objectType: objPreviewDocument,
   apiName: "register-preview-document",
   displayName: "Register Preview Document",
-  description: "Registers a new document in the mokuroku catalog with ISIC classification and page count metadata.",
+  description: "Registers a new preview document within a catalog listing, establishing its document key and page count.",
   status: "active",
   parameterConfiguration: {
-    documentId: reqStr(),
+    entityId: reqStr(),
+    documentKey: reqStr(),
     title: reqStr(),
-    isicCode: reqStr(),
-    totalPageCount: reqInt(),
+    pageCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -340,17 +462,17 @@ export const actionRegisterPreviewDocument = defineCreateObjectAction({
   },
 });
 
-export const actionSelectPageForRendering = defineCreateObjectAction({
-  objectType: objCatalogListing,
-  apiName: "select-page-for-rendering",
-  displayName: "Select Page for Rendering",
-  description: "Sets the selected page index on a catalog listing, triggering page/render to draw the selected page above the listing.",
+export const actionRecomputePageSize = defineCreateObjectAction({
+  objectType: objSizeComputationArtifact,
+  apiName: "recompute-page-size",
+  displayName: "Recompute Page Size",
+  description: "Triggers recomputation of the page size artifact using the preview_size WASM or Clojure computation.",
   status: "active",
   parameterConfiguration: {
-    listingId: reqStr(),
-    documentId: reqStr(),
-    selectedPageIndex: reqInt(),
-    hasImageHref: reqBool(),
+    entityId: reqStr(),
+    artifactDigest: reqStr(),
+    computedSizeBytes: reqInt(),
+    computationMode: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -363,13 +485,32 @@ export const actionPublishSizeArtifact = defineCreateObjectAction({
   objectType: objSizeComputationArtifact,
   apiName: "publish-size-artifact",
   displayName: "Publish Size Artifact",
-  description: "Marks a WASM size computation artifact as published, recording its provenance and publication EDN paths.",
+  description: "Publishes a computed size artifact, binding its validation digest to VALIDATE_AND_EXECUTE mode.",
   status: "active",
   parameterConfiguration: {
-    artifactId: reqStr(),
-    wasmPath: reqStr(),
-    sourceEdnPath: reqStr(),
-    provenanceEdnPath: reqStr(),
+    entityId: reqStr(),
+    artifactDigest: reqStr(),
+    computedSizeBytes: reqInt(),
+    computationMode: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSelectPageForRendering = defineCreateObjectAction({
+  objectType: objPreviewPage,
+  apiName: "select-page-for-rendering",
+  displayName: "Select Page for Rendering",
+  description: "Marks a page as selected for rendering by hanmen, placing it above the listing.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    pageIndex: reqInt(),
+    printedLabel: reqStr(),
+    rotationDegrees: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -379,35 +520,16 @@ export const actionPublishSizeArtifact = defineCreateObjectAction({
 });
 
 export const actionSpendBrowseGrant = defineCreateObjectAction({
-  objectType: objRenderedPageValue,
+  objectType: objBrowseGrant,
   apiName: "spend-browse-grant",
   displayName: "Spend Browse Grant",
-  description: "Records that the host has spent the fs/browse grant to produce a rendered page value for a given page index.",
+  description: "Spends a browse grant against the fs/browse capability, enabling the host to hand over page values.",
   status: "active",
   parameterConfiguration: {
-    pageValueId: reqStr(),
-    sourcePageIndex: reqInt(),
-    computedSize: reqDbl(),
-    appliedRotation: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecomputePageSize = defineCreateObjectAction({
-  objectType: objPreviewPage,
-  apiName: "recompute-page-size",
-  displayName: "Recompute Page Size",
-  description: "Triggers recomputation of rendered dimensions for a page using the associated size computation artifact, applying rotation before size.",
-  status: "active",
-  parameterConfiguration: {
-    pageId: reqStr(),
-    pageIndex: reqInt(),
-    printedLabel: reqStr(),
-    rotationDegrees: reqInt(),
+    entityId: reqStr(),
+    grantScope: reqStr(),
+    remainingQuota: reqInt(),
+    issuedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

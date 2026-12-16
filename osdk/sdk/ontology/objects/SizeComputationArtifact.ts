@@ -17,38 +17,50 @@ import type {
 
 export namespace SizeComputationArtifact {
   export type PropertyKeys =
-    | 'artifactId'
-    | 'buildTimestamp'
+    | 'artifactDigest'
+    | 'canonicalTargetId'
+    | 'computationMode'
+    | 'computedSizeBytes'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'pageId'
-    | 'provenanceEdnPath'
-    | 'publicationEdnPath'
-    | 'sourceEdnPath'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'wasmPath';
+    | 'validationDigest';
 
   export interface Links {
-    readonly sourcePage: $SingleLinkAccessor<PreviewPage>;
+    readonly page: $SingleLinkAccessor<PreviewPage>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactId'
+     *   display name: 'ArtifactDigest'
      */
-    readonly artifactId: $PropType['string'];
+    readonly artifactDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuildTimestamp'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComputationMode'
+     */
+    readonly computationMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComputedSizeBytes'
+     */
+    readonly computedSizeBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -64,6 +76,12 @@ export namespace SizeComputationArtifact {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -76,33 +94,21 @@ export namespace SizeComputationArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PageId'
+     *   display name: 'PublishedAt'
      */
-    readonly pageId: $PropType['string'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProvenanceEdnPath'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly provenanceEdnPath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'PublicationEdnPath'
-     */
-    readonly publicationEdnPath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SourceEdnPath'
-     */
-    readonly sourceEdnPath: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -115,12 +121,6 @@ export namespace SizeComputationArtifact {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WasmPath'
-     */
-    readonly wasmPath: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -142,16 +142,16 @@ export interface SizeComputationArtifact extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SizeComputationArtifact';
-  primaryKeyApiName: 'artifactId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SizeComputationArtifact.ObjectSet;
     props: SizeComputationArtifact.Props;
     linksType: SizeComputationArtifact.Links;
     strictProps: SizeComputationArtifact.StrictProps;
-    requiredProps: 'artifactId';
+    requiredProps: 'entityId';
     apiName: 'SizeComputationArtifact';
-    description: 'A WASM-compiled artifact produced by aiueos/preview_size that computes page dimensions, with provenance and publication metadata.';
+    description: 'An artifact produced by the preview_size computation (WASM or Clojure) representing a computed page size.';
     displayName: 'Size Computation Artifact';
     icon: {
       type: 'blueprint';
@@ -160,30 +160,42 @@ export interface SizeComputationArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourcePage: $ObjectMetadata.Link<PreviewPage, false>;
+      page: $ObjectMetadata.Link<PreviewPage, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'artifactId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactId'
+       *   display name: 'ArtifactDigest'
        */
-      artifactId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      artifactDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuildTimestamp'
+       *   display name: 'CanonicalTargetId'
        */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComputationMode'
+       */
+      computationMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComputedSizeBytes'
+       */
+      computedSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,6 +211,12 @@ export interface SizeComputationArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -211,33 +229,21 @@ export interface SizeComputationArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'OntologyVerificationState'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PageId'
+       *   display name: 'PublishedAt'
        */
-      pageId: $PropertyDef<'string', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProvenanceEdnPath'
+       *   display name: 'RepositoryAnchorId'
        */
-      provenanceEdnPath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'PublicationEdnPath'
-       */
-      publicationEdnPath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SourceEdnPath'
-       */
-      sourceEdnPath: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -250,16 +256,10 @@ export interface SizeComputationArtifact extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WasmPath'
-       */
-      wasmPath: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SizeComputationArtifact';
     status: 'ACTIVE';
-    titleProperty: 'artifactId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -269,7 +269,7 @@ export const SizeComputationArtifact = {
   type: 'object',
   apiName: 'SizeComputationArtifact',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'artifactId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SizeComputationArtifact',

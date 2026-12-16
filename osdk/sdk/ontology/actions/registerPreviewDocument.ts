@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerPreviewDocument {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    catalogEntryDate: {
-      displayName: 'CatalogEntryDate';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -23,8 +23,8 @@ export namespace registerPreviewDocument {
       nullable: false;
       type: 'timestamp';
     };
-    documentId: {
-      displayName: 'DocumentId';
+    documentKey: {
+      displayName: 'DocumentKey';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -34,6 +34,12 @@ export namespace registerPreviewDocument {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,10 +59,28 @@ export namespace registerPreviewDocument {
       nullable: true;
       type: 'boolean';
     };
-    isicCode: {
-      displayName: 'IsicCode';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pageCount: {
+      displayName: 'PageCount';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     title: {
@@ -64,12 +88,6 @@ export namespace registerPreviewDocument {
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    totalPageCount: {
-      displayName: 'TotalPageCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,16 +104,18 @@ export namespace registerPreviewDocument {
   };
 
   /**
-   * Registers a new document in the mokuroku catalog with ISIC classification and page count metadata.
+   * Registers a new preview document within a catalog listing, establishing its document key and page count.
    */
   export interface Params {
-    readonly catalogEntryDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly documentId: ActionParam.PrimitiveType<'string'>;
+    readonly documentKey: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -103,11 +123,15 @@ export namespace registerPreviewDocument {
 
     readonly hasFrontMatter?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly isicCode: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly pageCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly title: ActionParam.PrimitiveType<'string'>;
-
-    readonly totalPageCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace registerPreviewDocument {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new document in the mokuroku catalog with ISIC classification and page count metadata.
+     * Registers a new preview document within a catalog listing, establishing its document key and page count.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerPreviewDocument.Params,
@@ -132,29 +156,32 @@ export namespace registerPreviewDocument {
 }
 
 /**
- * Registers a new document in the mokuroku catalog with ISIC classification and page count metadata.
+ * Registers a new preview document within a catalog listing, establishing its document key and page count.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [catalogEntryDate]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} documentId
+ * @param {ActionParam.PrimitiveType<"string">} documentKey
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [hasFrontMatter]
- * @param {ActionParam.PrimitiveType<"string">} isicCode
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} pageCount
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} title
- * @param {ActionParam.PrimitiveType<"integer">} totalPageCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerPreviewDocument extends ActionDefinition<registerPreviewDocument.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerPreviewDocument';
-    description: 'Registers a new document in the mokuroku catalog with ISIC classification and page count metadata.';
+    description: 'Registers a new preview document within a catalog listing, establishing its document key and page count.';
     displayName: 'Register Preview Document';
     modifiedEntities: {
       PreviewDocument: {

@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishSizeArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactId: {
-      displayName: 'ArtifactId';
+    artifactDigest: {
+      displayName: 'ArtifactDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    buildTimestamp: {
-      displayName: 'BuildTimestamp';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    computationMode: {
+      displayName: 'ComputationMode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    computedSizeBytes: {
+      displayName: 'ComputedSizeBytes';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,6 +47,12 @@ export namespace publishSizeArtifact {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,34 +65,22 @@ export namespace publishSizeArtifact {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    pageId: {
-      displayName: 'PageId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    provenanceEdnPath: {
-      displayName: 'ProvenanceEdnPath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    publicationEdnPath: {
-      displayName: 'PublicationEdnPath';
+    publishedAt: {
+      displayName: 'PublishedAt';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'timestamp';
     };
-    sourceEdnPath: {
-      displayName: 'SourceEdnPath';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -89,51 +95,45 @@ export namespace publishSizeArtifact {
       nullable: false;
       type: 'string';
     };
-    wasmPath: {
-      displayName: 'WasmPath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Marks a WASM size computation artifact as published, recording its provenance and publication EDN paths.
+   * Publishes a computed size artifact, binding its validation digest to VALIDATE_AND_EXECUTE mode.
    */
   export interface Params {
-    readonly artifactId: ActionParam.PrimitiveType<'string'>;
+    readonly artifactDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly buildTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly computationMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly computedSizeBytes: ActionParam.PrimitiveType<'integer'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly pageId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly provenanceEdnPath: ActionParam.PrimitiveType<'string'>;
-
-    readonly publicationEdnPath?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly sourceEdnPath: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly wasmPath: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a WASM size computation artifact as published, recording its provenance and publication EDN paths.
+     * Publishes a computed size artifact, binding its validation digest to VALIDATE_AND_EXECUTE mode.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishSizeArtifact.Params,
@@ -148,31 +148,31 @@ export namespace publishSizeArtifact {
 }
 
 /**
- * Marks a WASM size computation artifact as published, recording its provenance and publication EDN paths.
+ * Publishes a computed size artifact, binding its validation digest to VALIDATE_AND_EXECUTE mode.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactId
- * @param {ActionParam.PrimitiveType<"timestamp">} [buildTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} artifactDigest
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} computationMode
+ * @param {ActionParam.PrimitiveType<"integer">} computedSizeBytes
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} [pageId]
- * @param {ActionParam.PrimitiveType<"string">} provenanceEdnPath
- * @param {ActionParam.PrimitiveType<"string">} [publicationEdnPath]
- * @param {ActionParam.PrimitiveType<"string">} sourceEdnPath
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} wasmPath
  */
 export interface publishSizeArtifact extends ActionDefinition<publishSizeArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishSizeArtifact';
-    description: 'Marks a WASM size computation artifact as published, recording its provenance and publication EDN paths.';
+    description: 'Publishes a computed size artifact, binding its validation digest to VALIDATE_AND_EXECUTE mode.';
     displayName: 'Publish Size Artifact';
     modifiedEntities: {
       SizeComputationArtifact: {

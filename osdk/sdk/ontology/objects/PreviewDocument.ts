@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PreviewPage } from './PreviewPage.js';
 import type { CatalogListing } from './CatalogListing.js';
+import type { PreviewPage } from './PreviewPage.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,21 +18,24 @@ import type {
 
 export namespace PreviewDocument {
   export type PropertyKeys =
-    | 'catalogEntryDate'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'documentId'
+    | 'documentKey'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'hasFrontMatter'
-    | 'isicCode'
+    | 'ontologyVerificationState'
+    | 'pageCount'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'title'
-    | 'totalPageCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly listings: CatalogListing.ObjectSet;
+    readonly catalog: $SingleLinkAccessor<CatalogListing>;
     readonly pages: PreviewPage.ObjectSet;
   }
 
@@ -40,9 +43,9 @@ export namespace PreviewDocument {
     /**
      *   property status: active
      *
-     *   display name: 'CatalogEntryDate'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly catalogEntryDate: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,15 +55,21 @@ export namespace PreviewDocument {
     /**
      *   property status: active
      *
-     *   display name: 'DocumentId'
+     *   display name: 'DocumentKey'
      */
-    readonly documentId: $PropType['string'];
+    readonly documentKey: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -82,21 +91,33 @@ export namespace PreviewDocument {
     /**
      *   property status: active
      *
-     *   display name: 'IsicCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isicCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PageCount'
+     */
+    readonly pageCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'Title'
      */
     readonly title: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TotalPageCount'
-     */
-    readonly totalPageCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +151,16 @@ export interface PreviewDocument extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PreviewDocument';
-  primaryKeyApiName: 'documentId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PreviewDocument.ObjectSet;
     props: PreviewDocument.Props;
     linksType: PreviewDocument.Links;
     strictProps: PreviewDocument.StrictProps;
-    requiredProps: 'documentId';
+    requiredProps: 'entityId';
     apiName: 'PreviewDocument';
-    description: 'A source document (e.g., PDF) that is cataloged in mokuroku and available for page-level preview rendering.';
+    description: 'A registered document within a catalog listing, identified by its document key rather than printed label.';
     displayName: 'Preview Document';
     icon: {
       type: 'blueprint';
@@ -148,25 +169,25 @@ export interface PreviewDocument extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      listings: $ObjectMetadata.Link<CatalogListing, true>;
+      catalog: $ObjectMetadata.Link<CatalogListing, false>;
       pages: $ObjectMetadata.Link<PreviewPage, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'documentId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CatalogEntryDate'
+       *   display name: 'CanonicalTargetId'
        */
-      catalogEntryDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,15 +197,21 @@ export interface PreviewDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DocumentId'
+       *   display name: 'DocumentKey'
        */
-      documentId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      documentKey: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +233,33 @@ export interface PreviewDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsicCode'
+       *   display name: 'OntologyVerificationState'
        */
-      isicCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PageCount'
+       */
+      pageCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'Title'
        */
       title: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TotalPageCount'
-       */
-      totalPageCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +275,7 @@ export interface PreviewDocument extends $ObjectTypeDefinition {
     };
     rid: 'ri.PreviewDocument';
     status: 'ACTIVE';
-    titleProperty: 'documentId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +285,7 @@ export const PreviewDocument = {
   type: 'object',
   apiName: 'PreviewDocument',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'documentId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PreviewDocument',

@@ -11,17 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace spendBrowseGrant {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    appliedRotation: {
-      displayName: 'AppliedRotation';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    computedSize: {
-      displayName: 'ComputedSize';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,6 +29,12 @@ export namespace spendBrowseGrant {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,35 +47,41 @@ export namespace spendBrowseGrant {
       nullable: false;
       type: 'string';
     };
-    grantSpentTimestamp: {
-      displayName: 'GrantSpentTimestamp';
+    grantScope: {
+      displayName: 'GrantScope';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
+      nullable: false;
+      type: 'string';
     };
-    hasPlacedMarks: {
-      displayName: 'HasPlacedMarks';
+    isSpent: {
+      displayName: 'IsSpent';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    pageId: {
-      displayName: 'PageId';
+    issuedAt: {
+      displayName: 'IssuedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    pageValueId: {
-      displayName: 'PageValueId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    sourcePageIndex: {
-      displayName: 'SourcePageIndex';
+    remainingQuota: {
+      displayName: 'RemainingQuota';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +98,32 @@ export namespace spendBrowseGrant {
   };
 
   /**
-   * Records that the host has spent the fs/browse grant to produce a rendered page value for a given page index.
+   * Spends a browse grant against the fs/browse capability, enabling the host to hand over page values.
    */
   export interface Params {
-    readonly appliedRotation: ActionParam.PrimitiveType<'integer'>;
-
-    readonly computedSize: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly grantSpentTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly grantScope: ActionParam.PrimitiveType<'string'>;
 
-    readonly hasPlacedMarks?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isSpent?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly pageId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly pageValueId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourcePageIndex: ActionParam.PrimitiveType<'integer'>;
+    readonly remainingQuota: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace spendBrowseGrant {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records that the host has spent the fs/browse grant to produce a rendered page value for a given page index.
+     * Spends a browse grant against the fs/browse capability, enabling the host to hand over page values.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: spendBrowseGrant.Params,
@@ -140,33 +148,34 @@ export namespace spendBrowseGrant {
 }
 
 /**
- * Records that the host has spent the fs/browse grant to produce a rendered page value for a given page index.
+ * Spends a browse grant against the fs/browse capability, enabling the host to hand over page values.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} appliedRotation
- * @param {ActionParam.PrimitiveType<"double">} computedSize
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [grantSpentTimestamp]
- * @param {ActionParam.PrimitiveType<"boolean">} [hasPlacedMarks]
- * @param {ActionParam.PrimitiveType<"string">} [pageId]
- * @param {ActionParam.PrimitiveType<"string">} pageValueId
- * @param {ActionParam.PrimitiveType<"integer">} sourcePageIndex
+ * @param {ActionParam.PrimitiveType<"string">} grantScope
+ * @param {ActionParam.PrimitiveType<"boolean">} [isSpent]
+ * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} remainingQuota
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface spendBrowseGrant extends ActionDefinition<spendBrowseGrant.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'spendBrowseGrant';
-    description: 'Records that the host has spent the fs/browse grant to produce a rendered page value for a given page index.';
+    description: 'Spends a browse grant against the fs/browse capability, enabling the host to hand over page values.';
     displayName: 'Spend Browse Grant';
     modifiedEntities: {
-      RenderedPageValue: {
+      BrowseGrant: {
         created: true;
         modified: false;
       };
